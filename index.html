@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://public-frontend-cos.metadl.com/mgx/img/favicon.png" type="image/png">
+    <title>Restaurant Money Manager - Enhanced</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <div id="notification" class="notification"></div>
+
+    <div class="container">
+        <header>
+            <h1>🍽️ Restaurant Money Manager</h1>
+            <p>Advanced income and expense tracking with analytics</p>
+        </header>
+
+        <section class="summary-section">
+            <h2>Monthly Summary & Analytics</h2>
+            <div class="controls-row">
+                <label for="monthFilter">Month:</label>
+                <input type="month" id="monthFilter" onchange="updateDashboard()">
+                <button class="btn-export" onclick="exportToCSV()">📊 Export to CSV</button>
+            </div>
+            <div class="summary-cards">
+                <div class="summary-card income-card">
+                    <h3>Total Income</h3>
+                    <p class="amount" id="totalIncome">$0.00</p>
+                </div>
+                <div class="summary-card expense-card">
+                    <h3>Total Expenses</h3>
+                    <p class="amount" id="totalExpenses">$0.00</p>
+                </div>
+                <div class="summary-card balance-card">
+                    <h3>Net Balance</h3>
+                    <p class="amount" id="netBalance">$0.00</p>
+                </div>
+            </div>
+
+            <div class="charts-container">
+                <div class="chart-wrapper">
+                    <h3>Expenses by Category</h3>
+                    <canvas id="categoryChart"></canvas>
+                </div>
+                <div class="chart-wrapper">
+                    <h3>Income vs Expenses</h3>
+                    <canvas id="comparisonChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section class="form-section">
+            <h2 id="formTitle">Add New Transaction</h2>
+            <form id="transactionForm">
+                <input type="hidden" id="editingId" value="">
+                
+                <div class="form-group">
+                    <label for="transactionName">Name: *</label>
+                    <input type="text" id="transactionName" required placeholder="e.g., Food Supplies">
+                    <span class="error-message" id="nameError">Name is required</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="transactionType">Type: *</label>
+                    <select id="transactionType" required>
+                        <option value="">Select Type</option>
+                        <option value="save">Save (Income)</option>
+                        <option value="pay">Pay (Expense)</option>
+                    </select>
+                    <span class="error-message" id="typeError">Please select a type</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="transactionAmount">Amount ($): *</label>
+                    <input type="number" id="transactionAmount" step="0.01" min="0.01" required placeholder="0.00">
+                    <span class="error-message" id="amountError">Amount must be greater than 0</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="transactionDate">Date: *</label>
+                    <input type="date" id="transactionDate" required>
+                    <span class="error-message" id="dateError">Date is required</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="transactionCategory">Category: *</label>
+                    <select id="transactionCategory" required>
+                        <option value="">Select Category</option>
+                        <option value="food">Food & Ingredients</option>
+                        <option value="bills">Bills & Utilities</option>
+                        <option value="salary">Salary & Wages</option>
+                        <option value="rent">Rent & Lease</option>
+                        <option value="equipment">Equipment & Supplies</option>
+                        <option value="marketing">Marketing & Advertising</option>
+                        <option value="maintenance">Maintenance & Repairs</option>
+                        <option value="sales">Sales Revenue</option>
+                        <option value="other">Other</option>
+                    </select>
+                    <span class="error-message" id="categoryError">Please select a category</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="transactionPayment">Payment Method: *</label>
+                    <select id="transactionPayment" required>
+                        <option value="">Select Method</option>
+                        <option value="cash">Cash</option>
+                        <option value="card">Credit/Debit Card</option>
+                        <option value="bank">Bank Transfer</option>
+                        <option value="wallet">Digital Wallet</option>
+                        <option value="check">Check</option>
+                    </select>
+                    <span class="error-message" id="paymentError">Please select a payment method</span>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="transactionDescription">Description:</label>
+                    <textarea id="transactionDescription" rows="3" placeholder="Enter transaction details..."></textarea>
+                </div>
+
+                <button type="submit" class="btn-submit" id="submitBtn">Add Transaction</button>
+                <button type="button" class="btn-cancel" id="cancelBtn" onclick="cancelEdit()">Cancel</button>
+            </form>
+        </section>
+
+        <section class="history-section">
+            <h2>Transaction History</h2>
+            
+            <div class="filter-section">
+                <h3>Filter Transactions</h3>
+                <div class="filter-controls">
+                    <div class="filter-group">
+                        <label for="filterType">Type:</label>
+                        <select id="filterType" onchange="renderTable()">
+                            <option value="">All</option>
+                            <option value="save">Income</option>
+                            <option value="pay">Expense</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="filterCategory">Category:</label>
+                        <select id="filterCategory" onchange="renderTable()">
+                            <option value="">All</option>
+                            <option value="food">Food & Ingredients</option>
+                            <option value="bills">Bills & Utilities</option>
+                            <option value="salary">Salary & Wages</option>
+                            <option value="rent">Rent & Lease</option>
+                            <option value="equipment">Equipment & Supplies</option>
+                            <option value="marketing">Marketing & Advertising</option>
+                            <option value="maintenance">Maintenance & Repairs</option>
+                            <option value="sales">Sales Revenue</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <button class="btn-clear-filters" onclick="clearFilters()">Clear Filters</button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Type</th>
+                            <th>Payment</th>
+                            <th>Amount</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactionTableBody">
+                        </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script src="index.js"></script>
+</body>
+</html>
